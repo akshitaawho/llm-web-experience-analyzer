@@ -3,6 +3,9 @@ import subprocess
 import json
 import tempfile
 import os
+import shutil
+
+LIGHTHOUSE_AVAILABLE = shutil.which("npx") is not None
 
 from groq import Groq
 from dotenv import load_dotenv
@@ -102,10 +105,17 @@ if st.button("Analyze"):
     st.info(f"Running Lighthouse on {url} ...")
 
     try:
-        report = run_lighthouse(url)
-
-        performance = report["categories"]["performance"]["score"] * 100
-        accessibility = report["categories"]["accessibility"]["score"] * 100
+        if LIGHTHOUSE_AVAILABLE:
+            report = run_lighthouse(url)
+            performance = report["categories"]["performance"]["score"] * 100
+            accessibility = report["categories"]["accessibility"]["score"] * 100
+        else:
+            st.warning(
+                "Lighthouse is not available in this environment. "
+                "Using mock data for demonstration purposes."
+            )
+            performance = 65
+            accessibility = 80
 
         st.success("Analysis complete!")
 
